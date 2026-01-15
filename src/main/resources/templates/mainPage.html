@@ -2,8 +2,7 @@
 <html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity5"
       th:with="
-        isAdmin=${#authorization.expression('hasRole(''ADMIN'')')},
-        currentUserRoles=${#strings.listJoin(currentUser.roles.![#strings.replace(name, 'ROLE_', '')], ' ')}">
+        isAdmin=${#authorization.expression('hasRole(''ADMIN'')')}">
 
 <head>
     <meta charset="utf-8">
@@ -19,9 +18,9 @@
 <nav class="navbar navbar-dark bg-dark sticky-top">
     <div class="container-fluid">
         <span class="navbar-brand mb-0">
-            <strong th:text="${currentUser.email}">admin@mail.ru</strong>
+            <strong id="titleUserName" th:data-user-id="${#authentication.principal.id}">UNKNOWN</strong>
             with roles:
-            <span th:text="${currentUserRoles}">ADMIN USER</span>
+            <span id="titleRoles">USER</span>
         </span>
 
         <div class="ml-auto">
@@ -103,18 +102,14 @@
                                                 <th>Delete</th>
                                             </tr>
                                             </thead>
-                                            <tbody>
-                                            <tr th:each="user : ${userList}">
-                                                <td class="user-id" th:text="${user.id}">1</td>
-                                                <td class="user-first-name" th:text="${user.firstName}">admin</td>
-                                                <td class="user-last-name" th:text="${user.lastName}">admin</td>
-                                                <td class="user-age" th:text="${user.age}">25</td>
-                                                <td class="user-email" th:text="${user.email}">admin@mail.ru</td>
-                                                <td class="user-role"
-                                                    th:text="${#strings.listJoin(user.roles.![#strings.replace(name, 'ROLE_', '')], ' ')}"
-                                                    th:data-roles-id="${#strings.listJoin(user.roles.![id], ' ')}">
-                                                    ADMIN
-                                                </td>
+                                            <tbody id="users-table-body">
+                                            <tr>
+                                                <td class="user-id">1</td>
+                                                <td class="user-first-name">admin</td>
+                                                <td class="user-last-name">admin</td>
+                                                <td class="user-age">25</td>
+                                                <td class="user-email">admin@mail.ru</td>
+                                                <td class="user-roles">ADMIN USER</td>
                                                 <td>
                                                     <button type="button" class="btn btn-info" data-btn-type="edit"
                                                             data-toggle="modal" data-target="#userModal">
@@ -142,15 +137,14 @@
                                     Add new user
                                 </h5>
                                 <div class="card-body text-center">
-                                    <form role="form" class="w-25 mx-auto"
-                                          th:method="POST" th:action="@{/admin/addUser}" th:object="${userPost}">
+                                    <form role="form" class="w-25 mx-auto" id="newUserForm"
+                                          method="POST" action="">
 
                                         <div class="form-group">
                                             <label class="form-label font-weight-bold mb-0" for="firstName">
                                                 First name
                                             </label>
                                             <input type="text" class="form-control" id="firstName"
-                                                   th:field="*{firstName}"
                                                    placeholder="First name"/>
                                         </div>
 
@@ -159,7 +153,6 @@
                                                 Last name
                                             </label>
                                             <input type="text" class="form-control" id="lastName"
-                                                   th:field="*{lastName}"
                                                    placeholder="Last name"/>
                                         </div>
 
@@ -169,7 +162,6 @@
                                             </label>
                                             <input type="number" min="1" max="100" step="1" class="form-control"
                                                    id="age"
-                                                   th:field="*{age}"
                                                    placeholder="Age"/>
                                         </div>
 
@@ -178,7 +170,6 @@
                                                 Email
                                             </label>
                                             <input type="email" class="form-control" id="email"
-                                                   th:field="*{email}"
                                                    placeholder="Email"/>
                                         </div>
 
@@ -187,22 +178,18 @@
                                                 Password
                                             </label>
                                             <input type="password" class="form-control" id="password"
-                                                   th:field="*{password}"
                                                    placeholder="Password"/>
                                         </div>
 
                                         <div class="form-group">
-                                            <label class="form-label font-weight-bold mb-0" for="role">Role</label>
-                                            <select multiple class="form-control" id="role" size="2"
-                                                    th:field="*{roles}">
-                                                <option th:each="role : ${roleList}"
-                                                        th:value="${role.id}"
-                                                        th:text="${#strings.replace(role.name, 'ROLE_', '')}">
-                                                </option>
+                                            <label class="form-label font-weight-bold mb-0" for="roles">Role</label>
+                                            <select multiple class="form-control" id="roles" size="2">
+                                                <option value="1" >ADMIN</option>
+                                                <option value="2" >USER</option>
                                             </select>
                                         </div>
 
-                                        <button type="submit" class="btn btn-success">
+                                        <button type="button" class="btn btn-success" id="addNewUserBtn">
                                             Add new user
                                         </button>
 
@@ -236,14 +223,14 @@
                                         <th>Role</th>
                                     </tr>
                                     </thead>
-                                    <tbody>
+                                    <tbody id="aboutUserTableBody">
                                     <tr>
-                                        <td th:text="${currentUser.id}">1</td>
-                                        <td th:text="${currentUser.firstName}">admin</td>
-                                        <td th:text="${currentUser.lastName}">admin</td>
-                                        <td th:text="${currentUser.age}">25</td>
-                                        <td th:text="${currentUser.email}">admin@mail.ru</td>
-                                        <td th:text="${currentUserRoles}">
+                                        <td>1</td>
+                                        <td>admin</td>
+                                        <td>admin</td>
+                                        <td>25</td>
+                                        <td>admin@mail.ru</td>
+                                        <td>
                                             ADMIN
                                         </td>
                                     </tr>
@@ -270,66 +257,55 @@
             </div>
             <div class="modal-body text-center">
                 <form role="form" class="w-50 mx-auto" id="userModalForm"
-                      th:method="POST" th:action="@{/admin/editUser}" th:object="${userPost}"
-                        th:data-edit-url="@{/admin/editUser}"
-                        th:data-delete-url="@{/admin/deleteUser}">
+                      method="POST" action="">
 
                     <div class="form-group">
                         <label class="form-label font-weight-bold mb-0" for="idModal">
                             ID
                         </label>
-                        <input type="number" class="form-control" id="idModal"
-                               th:field="*{id}" readonly/>
+                        <input type="number" class="form-control" id="idModal" readonly/>
                     </div>
 
                     <div class="form-group">
                         <label class="form-label font-weight-bold mb-0" for="firstNameModal">
                             First name
                         </label>
-                        <input type="text" class="form-control" id="firstNameModal"
-                               th:field="*{firstName}"/>
+                        <input type="text" class="form-control" id="firstNameModal"/>
                     </div>
 
                     <div class="form-group">
                         <label class="form-label font-weight-bold mb-0" for="lastNameModal">
                             Last name
                         </label>
-                        <input type="text" class="form-control" id="lastNameModal"
-                               th:field="*{lastName}"/>
+                        <input type="text" class="form-control" id="lastNameModal"/>
                     </div>
 
                     <div class="form-group">
                         <label class="form-label font-weight-bold mb-0" for="ageModal">
                             Age
                         </label>
-                        <input type="number" min="1" max="100" step="1" class="form-control" id="ageModal"
-                               th:field="*{age}"/>
+                        <input type="number" min="1" max="100" step="1" class="form-control" id="ageModal"/>
                     </div>
 
                     <div class="form-group">
                         <label class="form-label font-weight-bold mb-0" for="emailModal">
                             Email
                         </label>
-                        <input type="email" class="form-control" id="emailModal"
-                               th:field="*{email}"/>
+                        <input type="email" class="form-control" id="emailModal"/>
                     </div>
 
                     <div class="form-group" id="passwordModalGroup">
                         <label class="form-label font-weight-bold mb-0" for="passwordModal">
                             Password
                         </label>
-                        <input type="password" class="form-control" id="passwordModal"
-                                th:field="*{password}"/>
+                        <input type="password" class="form-control" id="passwordModal"/>
                     </div>
 
                     <div class="form-group">
-                        <label class="form-label font-weight-bold mb-0" for="roleModal">Role</label>
-                        <select multiple class="form-control" id="roleModal" size="2"
-                                th:field="*{roles}">
-                            <option th:each="role : ${roleList}"
-                                    th:value="${role.id}"
-                                    th:text="${#strings.replace(role.name, 'ROLE_', '')}">
-                            </option>
+                        <label class="form-label font-weight-bold mb-0" for="rolesModal">Role</label>
+                        <select multiple class="form-control" id="rolesModal" size="2">
+                            <option value="1" >ADMIN</option>
+                            <option value="2" >USER</option>
                         </select>
                     </div>
 
@@ -337,7 +313,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                <button form="userModalForm" type="submit" class="btn btn-primary" id="saveChangesBtn">
+                <button form="userModalForm" type="button" class="btn btn-primary" id="saveChangesBtn">
                     Edit
                 </button>
             </div>

@@ -33,7 +33,11 @@ public class DataInitializer implements CommandLineRunner {
         admin.setPassword("admin");
         admin.getRoles().add(roleAdmin);
         admin.getRoles().add(roleUser);
-        userService.saveUser(admin);
+        try {
+            userService.saveUser(admin);
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+        }
 
         User user = new User();
         user.setFirstName("user");
@@ -42,6 +46,10 @@ public class DataInitializer implements CommandLineRunner {
         user.setEmail("user@mail.ru");  //username
         user.setPassword("user");
         user.getRoles().add(roleUser);
-        userService.saveUser(user);
+        try {
+            userService.saveUser(user);
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+        }
     }
 }
